@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlexAvatar++: Reconstructing Animatable Gaussian Head Avatars from a Single Image</title>
+  <meta name="description" content="FlexAvatar++: A practical single-image avatar creation framework that reconstructs photorealistic, animatable 3D Gaussian head avatars with real-time driving on mobile and VR devices." />
+  <link rel="icon" type="image/x-icon" href="../assets/css/images/favicon.ico" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" />
+  <link rel="stylesheet" href="static/css/style.css?v=5" />
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container-wide">
+      <h1 class="hero-title">
+        <span class="hero-title-accent">FlexAvatar++</span>: Reconstructing Animatable Gaussian Head Avatars from a Single Image
+      </h1>
+
+      <div class="authors-list">
+        <span class="author-item"><a href="https://pengc02.github.io/" target="_blank">Cheng Peng</a><sup>1,2*</sup></span>
+        <span class="author-item"><a href="https://suzhuo.github.io/" target="_blank">Zhuo Su</a><sup>2*†</sup></span>
+        <span class="author-item"><a href="https://aoliao12138.github.io/" target="_blank">Liao Wang</a><sup>2*</sup></span>
+        <span class="author-item"><span>Zhuo Chen</span><sup>2</sup></span>
+        <span class="author-item"><span>Chao Xu</span><sup>1</sup></span>
+        <span class="author-item"><span>Yuan Sun</span><sup>2</sup></span>
+        <span class="author-item"><span>Guanyi Chu</span><sup>2</sup></span>
+        <span class="author-item"><span>Zhaohu Li</span><sup>2</sup></span>
+        <span class="author-item"><span>Yufan Wang</span><sup>2</sup></span>
+        <span class="author-item"><span>Jingjing Zhao</span><sup>2</sup></span>
+        <span class="author-item"><span>Zheng Lv</span><sup>2</sup></span>
+        <span class="author-item"><a href="https://mrtornado24.github.io/" target="_blank">Jingxiang Sun</a><sup>1</sup></span>
+        <span class="author-item"><a href="https://xuanwangvc.github.io/" target="_blank">Xuan Wang</a><sup>2</sup></span>
+        <span class="author-item"><a href="https://liuyebin.xyz/" target="_blank">Yebin Liu</a><sup>1†</sup></span>
+      </div>
+
+      <div class="affiliations">
+        <span><sup>1</sup> Tsinghua University</span>
+        <span><sup>2</sup> ByteDance</span>
+      </div>
+      <div class="author-notes">
+        <sup>*</sup> Equal contribution &nbsp;&nbsp;&middot;&nbsp;&nbsp; <sup>†</sup> Corresponding author
+      </div>
+
+      <div class="venue-pill">
+        <i class="fa-solid fa-sparkles"></i>
+        <span>Journal Extension of <a href="../flexavatar/index.html" target="_blank">FlexAvatar (CVPR 2026)</a></span>
+      </div>
+
+      <div class="action-buttons">
+        <a class="pill-btn primary" href="#abstract">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Paper (Preprint Soon)</span>
+        </a>
+        <a class="pill-btn" href="https://arxiv.org/abs/2512.17717" target="_blank">
+          <i class="ai ai-arxiv"></i>
+          <span>CVPR 2026 Version</span>
+        </a>
+        <a class="pill-btn" href="#bibtex">
+          <i class="fa-solid fa-quote-right"></i>
+          <span>BibTeX</span>
+        </a>
+      </div>
+
+      <div class="highlights-strip">
+        <div class="highlight-chip">
+          <div class="highlight-icon"><i class="fa-regular fa-image"></i></div>
+          <div>
+            <div class="highlight-label">Single Portrait Input</div>
+            <div class="highlight-sub">No camera or expression labels</div>
+          </div>
+        </div>
+        <div class="highlight-chip">
+          <div class="highlight-icon"><i class="fa-solid fa-cubes"></i></div>
+          <div>
+            <div class="highlight-label">RMS Multi-View Prior</div>
+            <div class="highlight-sub">Same-expression controlled views</div>
+          </div>
+        </div>
+        <div class="highlight-chip">
+          <div class="highlight-icon"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <div class="highlight-label">Real-Time Edge Driving</div>
+            <div class="highlight-sub">MobileUNet for phones &amp; VR</div>
+          </div>
+        </div>
+        <div class="highlight-chip">
+          <div class="highlight-icon"><i class="fa-solid fa-database"></i></div>
+          <div>
+            <div class="highlight-label">Hybrid Data Engine</div>
+            <div class="highlight-sub">Captured 3D + pseudo-4D FaceGen</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teaser -->
+      <div class="teaser-frame">
+        <img
+          class="seamless-img"
+          src="assets/images/teaser.png"
+          alt="FlexAvatar++ Teaser"
+        />
+        <p class="figure-caption">
+          <strong>FlexAvatar++</strong> reconstructs high-fidelity, animatable 3D Gaussian head avatars from a <strong>single casually captured portrait</strong> without user-provided camera parameters or expression labels. RMS synthesizes same-expression multi-view observations under controlled cameras, enabling zero-shot reconstruction and detailed real-time 360&deg; reenactment across diverse identities.
+        </p>
+      </div>
+
+      <!-- Teaser Dynamic Video Showcases -->
+      <div class="teaser-video-stack">
+        <div class="teaser-video-row">
+          <div class="teaser-video-label">
+            <span class="teaser-video-label-dot"></span>
+            <span>One Identity, Diverse Facial Expressions</span>
+          </div>
+          <div class="teaser-video-box">
+            <video autoplay loop muted playsinline>
+              <source src="assets/videos/teaser_expressions_scroll.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+
+        <div class="teaser-video-row">
+          <div class="teaser-video-label">
+            <span class="teaser-video-label-dot"></span>
+            <span>In-the-Wild Talking &amp; Smooth Identity Interpolation</span>
+          </div>
+          <div class="teaser-video-box">
+            <video id="wild-interp-video" data-playback-rate="1.35" autoplay loop muted playsinline>
+              <source src="assets/videos/wild_id_latent_interp.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section" id="abstract">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Overview</span>
+        <h2 class="section-title">Abstract</h2>
+      </div>
+      <div class="abstract-body">
+        <p>
+          Building practical avatar creation systems from casually captured portraits remains challenging, as they must reconstruct photorealistic and animatable 3D head avatars while jointly satisfying identity fidelity, flexible acquisition, rapid creation, and real-time animation under limited input observations.
+          To address these challenges, we present <strong>FlexAvatar++</strong>, a practical single-image avatar creation framework that reconstructs animatable Gaussian head avatars from a casually captured portrait and supports real-time driving on mobile devices.
+          Our key idea is to convert under-constrained single-image reconstruction into better-conditioned multi-view reconstruction through a <strong>reconstruction-oriented multi-view synthesizer (RMS)</strong>, which generates same-expression views under controlled cameras.
+          A <strong>feed-forward reconstruction model</strong> aggregates these views into a UV-aligned latent representation and decodes a static Gaussian avatar.
+          A lightweight UV-space dynamic branch (<strong>MobileUNet</strong>) then predicts position-map-guided expression residuals and decodes dynamic Gaussians for mobile real-time driving.
+          We further build a large-scale <strong>hybrid data engine</strong> by combining captured 3D data (FaceCap) with generated pseudo-4D data (FaceGen) under hybrid supervision, improving identity diversity and robust generalization.
+          Extensive experiments show that FlexAvatar++ achieves a strong balance among reconstruction fidelity, single-image usability, cross-identity generalization, and animation efficiency, outperforming existing methods in visual quality, 3D consistency, and real-time drivability.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method Overview -->
+  <section class="section" id="method">
+    <div class="container-wide">
+      <div class="section-header">
+        <span class="section-eyebrow">Architecture</span>
+        <h2 class="section-title">Method Overview</h2>
+        <p class="section-desc">
+          A unified feed-forward pipeline connecting geometry-aware multi-view synthesis, canonical UV latent reconstruction, and edge-ready dynamic animation.
+        </p>
+      </div>
+
+      <div class="method-figure-wrap">
+        <img
+          class="seamless-img"
+          src="assets/images/pipeline.png"
+          alt="FlexAvatar++ Pipeline Overview"
+        />
+      </div>
+
+      <div class="method-steps-grid">
+        <div class="method-step-card">
+          <div class="step-num">01 / SYNTHESIS</div>
+          <h3>RMS Multi-View Synthesis</h3>
+          <p>
+            Adapts a pretrained video generation model with FLAME depth conditioning and trajectory-interpolated camera motion to expand a single portrait into 3D-consistent, same-expression views under known cameras.
+          </p>
+        </div>
+        <div class="method-step-card">
+          <div class="step-num">02 / RECONSTRUCTION</div>
+          <h3>Feed-Forward Static LRM</h3>
+          <p>
+            Aggregates variable-length synthesized views using Pl&uuml;cker camera rays and structured learnable Head Queries in canonical UV space, decoding a high-fidelity static Gaussian avatar in a single forward pass.
+          </p>
+        </div>
+        <div class="method-step-card">
+          <div class="step-num">03 / ANIMATION</div>
+          <h3>MobileUNet Dynamic Branch</h3>
+          <p>
+            Starts from a neutralized reference latent and predicts expression-dependent latent residuals conditioned on FLAME UV position maps and pose, enabling real-time rendering on smartphones and VR headsets.
+          </p>
+        </div>
+        <div class="method-step-card">
+          <div class="step-num">04 / DATA ENGINE</div>
+          <h3>Hybrid Supervision</h3>
+          <p>
+            Combines captured multi-view FaceCap data with RMS-generated pseudo-4D FaceGen identities from in-the-wild portraits, significantly improving cross-identity generalization and motion robustness.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Qualitative Results -->
+  <section class="section" id="results">
+    <div class="container-wide">
+      <div class="section-header">
+        <span class="section-eyebrow">Experiments</span>
+        <h2 class="section-title">Qualitative Results</h2>
+      </div>
+
+      <!-- 1. Static 3D Reconstruction Multi-Page Smooth Slider -->
+      <div class="subsection-block">
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Feed-Forward 3D Reconstruction</h3>
+          <span class="subsection-meta" id="static-page-indicator">Page 1 / 4</span>
+        </div>
+        <div class="carousel-shell">
+          <button class="carousel-arrow" id="static-prev-btn" aria-label="Previous reconstruction page">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="smooth-slider-viewport">
+            <div class="smooth-slider-mask">
+              <div class="smooth-slider-track" id="static-slider-track">
+                <div class="smooth-slide">
+                  <video autoplay loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/static_page_1.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/static_page_2.mp4" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/static_page_3.mp4" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/static_page_4.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-arrow" id="static-next-btn" aria-label="Next reconstruction page">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <div class="carousel-dots" id="static-dots">
+          <button class="carousel-dot active" data-slide-idx="0" aria-label="Page 1"></button>
+          <button class="carousel-dot" data-slide-idx="1" aria-label="Page 2"></button>
+          <button class="carousel-dot" data-slide-idx="2" aria-label="Page 3"></button>
+          <button class="carousel-dot" data-slide-idx="3" aria-label="Page 4"></button>
+        </div>
+      </div>
+
+      <!-- 2. Dynamic Facial Animation Multi-Page Smooth Slider (32 In-the-Wild Identities) -->
+      <div class="subsection-block">
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Dynamic Facial Animation</h3>
+          <span class="subsection-meta" id="driving-page-indicator">Page 1 / 4</span>
+        </div>
+        <div class="carousel-shell">
+          <button class="carousel-arrow" id="driving-prev-btn" aria-label="Previous animation page">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="smooth-slider-viewport">
+            <div class="smooth-slider-mask">
+              <div class="smooth-slider-track" id="driving-slider-track">
+                <div class="smooth-slide">
+                  <video autoplay loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/driving_wall_1.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/driving_wall_2.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/driving_wall_3.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/driving_wall_4.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-arrow" id="driving-next-btn" aria-label="Next animation page">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <div class="carousel-dots" id="driving-dots">
+          <button class="carousel-dot active" data-slide-idx="0" aria-label="Page 1: Shout and Laugh"></button>
+          <button class="carousel-dot" data-slide-idx="1" aria-label="Page 2: Talking"></button>
+          <button class="carousel-dot" data-slide-idx="2" aria-label="Page 3: Free Expressions"></button>
+          <button class="carousel-dot" data-slide-idx="3" aria-label="Page 4: Disgust to Happy"></button>
+        </div>
+      </div>
+
+      <!-- 3. Comparisons with Prior Methods (5-Page Smooth Slider) -->
+      <div class="subsection-block">
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Comparisons with Prior Methods</h3>
+          <span class="subsection-meta" id="cmp-page-indicator">NeRSemble &middot; Self-reenactment &middot; 1 / 5</span>
+        </div>
+        <div class="carousel-shell">
+          <button class="carousel-arrow" id="cmp-prev-btn" aria-label="Previous comparison">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="smooth-slider-viewport">
+            <div class="smooth-slider-mask">
+              <div class="smooth-slider-track" id="cmp-slider-track">
+                <div class="smooth-slide">
+                  <video autoplay loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/cmp_ners_self.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/cmp_ners_cross.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/cmp_fc_self.mp4?v=3" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/cmp_fc_cross.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/cmp_wild_cross.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-arrow" id="cmp-next-btn" aria-label="Next comparison">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <div class="carousel-dots" id="cmp-dots">
+          <button class="carousel-dot active" data-slide-idx="0" aria-label="Comparison 1"></button>
+          <button class="carousel-dot" data-slide-idx="1" aria-label="Comparison 2"></button>
+          <button class="carousel-dot" data-slide-idx="2" aria-label="Comparison 3"></button>
+          <button class="carousel-dot" data-slide-idx="3" aria-label="Comparison 4"></button>
+          <button class="carousel-dot" data-slide-idx="4" aria-label="Comparison 5"></button>
+        </div>
+      </div>
+
+      <!-- 4. Ablation Studies (4-Page Smooth Slider) -->
+      <div class="subsection-block">
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Ablation Studies</h3>
+          <span class="subsection-meta" id="ab-page-indicator">Effect of RMS Multi-View Input &middot; 1 / 4</span>
+        </div>
+        <div class="carousel-shell">
+          <button class="carousel-arrow" id="ab-prev-btn" aria-label="Previous ablation">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="smooth-slider-viewport">
+            <div class="smooth-slider-mask">
+              <div class="smooth-slider-track" id="ab-slider-track">
+                <div class="smooth-slide">
+                  <video autoplay loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/ab_rms_input.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/ab_rms_ctrl.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/ab_facegen.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="smooth-slide">
+                  <video loop muted playsinline preload="auto" controls>
+                    <source src="assets/videos/qualitative/ab_pos_mouth.mp4?v=2" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-arrow" id="ab-next-btn" aria-label="Next ablation">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <div class="carousel-dots" id="ab-dots">
+          <button class="carousel-dot active" data-slide-idx="0" aria-label="Ablation 1"></button>
+          <button class="carousel-dot" data-slide-idx="1" aria-label="Ablation 2"></button>
+          <button class="carousel-dot" data-slide-idx="2" aria-label="Ablation 3"></button>
+          <button class="carousel-dot" data-slide-idx="3" aria-label="Ablation 4"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Demo Section (Laptop & Mobile/VR Devices) -->
+  <section class="section" id="live-demo">
+    <div class="container-wide">
+      <div class="section-header">
+        <span class="section-eyebrow">Real-Time Applications</span>
+        <h2 class="section-title">Live Driving on Consumer Devices</h2>
+        <p class="section-desc">
+          Powered by our lightweight MobileUNet dynamic branch, reconstructed avatars run interactively in real time on consumer laptops, smartphones, and standalone VR headsets.
+        </p>
+      </div>
+
+      <div class="live-demo-grid">
+        <div class="live-demo-card">
+          <div class="live-demo-card-head">
+            <h3 class="live-demo-card-title">Laptop Real-Time Webcam Driving</h3>
+            <span class="live-demo-badge">Laptop</span>
+          </div>
+          <div class="live-demo-video-wrap">
+            <video autoplay loop muted playsinline controls>
+              <source src="assets/videos/demo/live_laptop.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <p class="live-demo-card-desc">
+            Real-time monocular tracking, dynamic animation, and 3D Gaussian rendering running smoothly on a consumer laptop.
+          </p>
+        </div>
+
+        <div class="live-demo-card">
+          <div class="live-demo-card-head">
+            <h3 class="live-demo-card-title">Mobile &amp; VR Headset Driving</h3>
+            <span class="live-demo-badge">Mobile &amp; VR</span>
+          </div>
+          <div class="live-demo-video-wrap">
+            <video autoplay loop muted playsinline controls>
+              <source src="assets/videos/demo/live_vr.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <p class="live-demo-card-desc">
+            Live facial expression tracking and immersive 3D Gaussian avatar rendering running smoothly on mobile and standalone VR headsets.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Video -->
+  <section class="section" id="video">
+    <div class="container-wide">
+      <div class="section-header">
+        <span class="section-eyebrow">Presentation</span>
+        <h2 class="section-title">Video</h2>
+      </div>
+      <div class="video-embed-card">
+        <div class="video-embed-aspect">
+          <iframe
+            src="https://www.youtube.com/embed/2KxuHs-rKCc"
+            title="FlexAvatar++ Video"
+            frameborder="0"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 12px;">
+        <a href="https://www.youtube.com/watch?v=2KxuHs-rKCc" target="_blank" style="font-size: 13.5px; color: var(--text-muted); font-weight: 500;">
+          <i class="fab fa-youtube" style="margin-right: 5px; color: #ef4444;"></i>Watch on YouTube &nearr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="bibtex">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Citation</span>
+        <h2 class="section-title">BibTeX</h2>
+      </div>
+
+      <div class="bibtex-card">
+        <div class="bibtex-toolbar">
+          <div class="segmented-tabs">
+            <button class="seg-btn bib-tab-btn active" data-bib-tab="bib-pp">FlexAvatar++ (arXiv)</button>
+            <button class="seg-btn bib-tab-btn" data-bib-tab="bib-conf">FlexAvatar (CVPR 2026)</button>
+          </div>
+          <button class="mini-btn" id="copy-bib-btn">
+            <i class="fa-regular fa-copy"></i> Copy BibTeX
+          </button>
+        </div>
+
+        <div class="bibtex-pane active" id="bib-pp">
+          <pre class="bibtex-pre"><code>@article{peng2026flexavatarpp,
+  title={FlexAvatar++: Reconstructing Animatable Gaussian Head Avatars from a Single Image},
+  author={Peng, Cheng and Su, Zhuo and Wang, Liao and Chen, Zhuo and Xu, Chao and Sun, Yuan and Chu, Guanyi and Li, Zhaohu and Wang, Yufan and Zhao, Jingjing and Lv, Zheng and Sun, Jingxiang and Wang, Xuan and Liu, Yebin},
+  journal={arXiv preprint},
+  year={2026}
+}</code></pre>
+        </div>
+
+        <div class="bibtex-pane" id="bib-conf">
+          <pre class="bibtex-pre"><code>@inproceedings{peng2026flexavatar,
+  title={FlexAvatar: Flexible Large Reconstruction Model for Animatable Gaussian Head Avatars with Detailed Deformation},
+  author={Peng, Cheng and Su, Zhuo and Wang, Liao and Guo, Chen and Li, Zhaohu and Long, Chengjiang and Lv, Zheng and Sun, Jingxiang and Zhang, Chenyangguang and Liu, Yebin},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year={2026}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      FlexAvatar++ Project Page &middot; Built on the white minimalist aesthetic inspired by
+      <a href="https://shikun.io/projects/clarity" target="_blank">Clarity</a> and
+      <a href="../flexavatar/index.html" target="_blank">FlexAvatar (CVPR 2026)</a>.
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed figure view">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script src="static/js/main.js?v=9"></script>
+</body>
+</html>
