@@ -475,6 +475,7 @@ a:hover {
   border-radius: var(--radius-sm);
   background: #ffffff;
   mix-blend-mode: multiply;
+  filter: brightness(1.012);
 }
 
 /* Smooth Hardware-Accelerated Horizontal Slide Carousel */
@@ -514,6 +515,7 @@ a:hover {
   display: block;
   background: #ffffff;
   mix-blend-mode: multiply;
+  filter: brightness(1.012);
 }
 
 /* Abstract */
